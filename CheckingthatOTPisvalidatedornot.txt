@@ -1,0 +1,7 @@
+string cellNumber = CommonPatternValidation.FormatPakistaniMobileNumber(command.MobileNumber);
+string cacheKey = card.MobileNumber + OTPType.VALIDOTP.ToString();
+var cachedOtp = await cacheService.GetAsync<string>(cacheKey);
+if (cachedOtp is null || cachedOtp != command.OTP)
+{
+    return new APIResponse(ResponseStatus.Failure, ResponseCode.OTPINVALID, "Invalid or expired OTP.");
+}

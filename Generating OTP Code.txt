@@ -1,0 +1,7 @@
+  string cellNumber = card.MobileNumber!;
+  string cacheKey = cellNumber + OTPType.REGISTERCARD.ToString();
+
+  var oneTimePassword = new Random().Next(customSettings.MinOTP, (customSettings.MinOTP * 10) - 1).ToString(); // new Random().Next(1000, 9999).ToString();
+  await cacheService.SetAsync(cacheKey, oneTimePassword, TimeSpan.FromSeconds(customSettings.OTPExpirationMinutes * 60));
+  await emailSMSRabbitMQService.PublishSMSToQueueAsync(cellNumber, string.Format(customSettings.ForAccountRegistration, oneTimePassword, ((int)customSettings.OTPExpirationMinutes) / 60));
+  return new APIResponse(ResponseStatus.Success, ResponseCode.OTPGENERATED, "OTP Generated successfully." + (customSettings.ShowOTPWithMessage ? oneTimePassword : string.Empty), new { UserName = card.EmbossLine, UserNumber = card.MobileNumber });
